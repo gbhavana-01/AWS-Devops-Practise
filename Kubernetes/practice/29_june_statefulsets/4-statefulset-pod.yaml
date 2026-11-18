@@ -1,0 +1,49 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: nginx-sts
+
+spec:
+  serviceName: nginx-headless-svc
+
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: nginx-statefulset-demo
+
+  template:
+    metadata:
+      labels:
+        app: nginx-statefulset-demo
+
+    spec:
+      terminationGracePeriodSeconds: 10
+
+      containers:
+        - name: nginx
+          image: registry.k8s.io/nginx-slim:0.24
+
+          ports:
+            - containerPort: 80
+              name: web
+
+          volumeMounts:
+            - name: www
+              mountPath: /usr/share/nginx/html
+
+  volumeClaimTemplates:
+    - metadata:
+        name: www
+
+      spec:
+        storageClassName: ebs-sc
+
+        accessModes:
+          - ReadWriteOnce
+
+        resources:
+          requests:
+            storage: 1Gi

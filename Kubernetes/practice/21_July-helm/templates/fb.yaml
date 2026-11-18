@@ -1,0 +1,33 @@
+#2_instadeploy_v1.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fb-deployment #name should be same in other (v2) version of deployment yaml file
+  labels:
+    app: fb-deploy
+    env: prod 
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: fb-app
+      env: prod 
+  template:
+    metadata:
+      labels:
+        app: fb-app
+        env: prod
+        version: v1
+    spec:
+      containers: 
+      - name: fb-container
+        image: {{ .Values.deployment.image.repository }}: {{ .Values.deployment.image.tag }}
+        ports:
+        - containerPort: 8080

@@ -1,0 +1,10 @@
+deployment:
+  replicaCount: 3
+  image:
+    repository: dockerhub1105/practicerepo
+    tag: mc_app_img
+    pullPolicy: IfNotPresent
+
+  service:
+    type: NodePort
+    nodePort: 30080
